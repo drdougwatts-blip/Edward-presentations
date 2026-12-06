@@ -22,7 +22,7 @@
 </header>
 <div class="viewer">
 <a class="back" href="/">&larr; All presentations</a>
-<div class="frame" id="frame"><div class="stage" id="stage">
+<div class="frame" id="frame"><button class="exit" id="exit" aria-label="Leave full screen">&times;</button><p class="turn">Turn your phone sideways for bigger slides</p><div class="stage" id="stage">
 
 <!-- 1 Title -->
 <section class="slide" style="background:#fdf2dc">
@@ -115,7 +115,7 @@
   <button id="prev" aria-label="Previous slide">&larr; Back</button>
   <span class="count" id="count">1 / 8</span>
   <button id="next" aria-label="Next slide">Next &rarr;</button>
-  <button id="fs" class="ghost" aria-label="Full screen">⛶ Big screen</button>
+  <button id="fs" class="ghost" aria-label="Full screen">⛶<span class="fs-word"> Big screen</span></button>
 </div>
 <div class="dots" id="dots"></div>
 
@@ -143,9 +143,16 @@ slides.forEach(s=>[...s.children].forEach((c,k)=>c.style.setProperty('--i',k)));
 function go(n){n=Math.max(0,Math.min(slides.length-1,n));const dir=n<i?'in-prev':'in-next';i=n;slides.forEach((s,k)=>{s.classList.remove('on','in-next','in-prev');if(k===i){void s.offsetWidth;s.classList.add('on',dir)}});[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));count.textContent=(i+1)+' / '+slides.length;prev.disabled=i===0;next.disabled=i===slides.length-1;history.replaceState(null,'','#'+(i+1))}
 function fit(){const r=frame.getBoundingClientRect();const s=Math.min(r.width/1920,r.height/1080);stage.style.transform='translate('+(r.width-1920*s)/2+'px,'+(r.height-1080*s)/2+'px) scale('+s+')'}
 new ResizeObserver(fit).observe(frame);fit();
-prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);frame.onclick=e=>{if(!document.fullscreenElement)return;go(e.clientX<innerWidth/3?i-1:i+1)};
-document.getElementById('fs').onclick=()=>{(frame.requestFullscreen||frame.webkitRequestFullscreen||function(){}).call(frame)};
-addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}});
+prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);
+const isBig=()=>document.fullscreenElement||document.webkitFullscreenElement||frame.classList.contains('big');
+frame.onclick=e=>{if(!isBig()||e.target.id==='exit')return;go(e.clientX<innerWidth/3?i-1:i+1)};
+function enter(){const req=frame.requestFullscreen||frame.webkitRequestFullscreen;
+ const fake=()=>{frame.classList.add('big');document.body.classList.add('noscroll');fit()};
+ if(req){try{const r=req.call(frame);if(r&&r.catch)r.catch(fake)}catch(e){fake()}}else fake();
+ try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+function leave(){if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}frame.classList.remove('big');document.body.classList.remove('noscroll');fit()}
+document.getElementById('fs').onclick=enter;document.getElementById('exit').onclick=e=>{e.stopPropagation();leave()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&frame.classList.contains('big'))leave();if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}});
 let x0=null;frame.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});frame.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?i+1:i-1);x0=null});
 go((parseInt(location.hash.slice(1))||1)-1);
 })();
