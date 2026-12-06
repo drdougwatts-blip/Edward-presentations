@@ -23,8 +23,32 @@ footer{text-align:center;padding:30px 20px 40px;font-size:.9rem;opacity:.6}
 .frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:18px;box-shadow:0 8px 0 #e6d9bd;background:#fff}
 .stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 .slide{position:absolute;inset:0;background-size:cover;display:none}
-.slide.on{display:block;animation:pop .35s ease}
-@keyframes pop{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.slide.on{display:block}
+.slide.in-next{animation:fromRight .55s cubic-bezier(.2,.8,.2,1)}
+.slide.in-prev{animation:fromLeft .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes fromRight{from{transform:translateX(18%) rotate(1.5deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromLeft{from{transform:translateX(-18%) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+/* builds: every piece on a slide arrives one after another */
+.slide.on > *{animation:rise .6s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(.25s + var(--i,0) * .14s)}
+.slide.on > img,.slide.on > .pick{animation-name:popIn;animation-duration:.7s}
+.slide.on > .fun{animation:dropBounce .9s cubic-bezier(.3,1.4,.5,1) both,bob 3s ease-in-out infinite;animation-delay:calc(.25s + var(--i,0) * .14s),calc(1.2s + var(--i,0) * .14s)}
+.slide.on > .bg{animation:none}
+.slide.on > .hero{animation:heroIn .9s cubic-bezier(.2,.9,.3,1.2) both,wiggle 4s ease-in-out 1.4s infinite}
+@keyframes rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes dropBounce{from{opacity:0;transform:translateY(-260px) rotate(12deg)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-14px) rotate(-2deg)}}
+@keyframes heroIn{from{opacity:0;transform:translateX(200px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes wiggle{0%,90%,100%{transform:none}93%{transform:rotate(1.5deg)}96%{transform:rotate(-1.5deg)}}
+.slide.on .underline{animation:draw .7s ease-out both;animation-delay:.9s;transform-origin:left}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.slide.on > .thumbs{animation:rise .6s both,thumb 1.6s ease-in-out 1.8s infinite}
+@keyframes thumb{0%,100%{transform:none}50%{transform:scale(1.04)}}
+.header-sheep{display:inline-block;animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,60%,100%{transform:none}70%{transform:translateY(-10px) rotate(-8deg)}80%{transform:none}85%{transform:translateY(-4px)}}
+.card img{transition:transform .3s}
+.card:hover img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .slide > *{position:absolute;margin:0}
 .slide img{display:block}
 .t{font-weight:800;font-size:132px;line-height:1.05;letter-spacing:-1px}
